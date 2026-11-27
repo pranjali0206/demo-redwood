@@ -13,15 +13,16 @@ import {
   YAxis,
 } from "recharts";
 import {
+  ArrowDown,
   ArrowRight,
   Clock,
-  IndianRupee,
   Minus,
   Plus,
   Sprout,
   TreePine,
   TrendingUp,
 } from "lucide-react";
+import timberHarvest from "@/assets/timber-harvest.webp";
 import { BOOK_HREF } from "@/components/triangle/constants";
 import { CALC } from "./redwoodCalculator.config";
 import {
@@ -29,10 +30,6 @@ import {
   checkParcel,
   formatCount,
   formatPct,
-  formatRupees,
-  formatRupeesShort,
-  priceAt,
-  spokenRupees,
   yearLabel,
   type YearPoint,
 } from "./redwoodCalculator.logic";
@@ -41,10 +38,10 @@ import {
  * "One Land. Two Growths.": the Double Growth calculator (/timber-calculator page).
  *
  * The visitor picks a land size. The maths is shown openly:
- *   land ÷ 100 sq ft (one tree per 10 × 10 ft) = trees;  trees × 80 cu ft = timber at year 12;
- *   timber × the year-12 timber price = timber value.
- * Below: a year-by-year bar chart of the timber (value or volume), land growth as a percentage
- * (never in rupees: no land ₹/sq ft rate is used), and Sagwan vs traditional teak.
+ *   land ÷ 100 sq ft (one tree per 10 × 10 ft) = trees;  trees × 80 cu ft = timber at year 12.
+ * No money is shown anywhere: timber is given in cu ft only.
+ * Below: a year-by-year bar chart of the timber volume, land growth as a percentage,
+ * and Sagwan vs traditional teak.
  * Constants: redwoodCalculator.config. Formulas: redwoodCalculator.logic. Styles: double-growth.css.
  */
 
@@ -99,14 +96,12 @@ const STEPS = [
   {
     icon: TreePine,
     title: `${CALC.timberCuftPerTree} cu ft per tree by year ${CALC.harvestYear}`,
-    text: `Each tree is expected to give about ${CALC.timberCuftPerTree} cu ft of timber at harvest (Redwood Biotech estimate). Traditional Sagwan takes ${CALC.traditionalYears}+ years.`,
+    text: `Each tree is expected to give about ${CALC.timberCuftPerTree} cu ft of timber at harvest (Redwood Biotech estimate).`,
   },
   {
-    icon: IndianRupee,
-    title: "Timber is valued at harvest",
-    text: `Premium Sagwan timber is valued at about ₹${formatCount(
-      CALC.timberPriceAtHarvest,
-    )} per cu ft at harvest in year ${CALC.harvestYear}.`,
+    icon: Clock,
+    title: `Ready to harvest in ${CALC.harvestYear} years`,
+    text: `Sagwan grows slowly at first, then fast in the middle years. Traditional teak takes ${CALC.traditionalYears}+ years.`,
   },
   {
     icon: TrendingUp,
@@ -117,11 +112,31 @@ const STEPS = [
   },
 ];
 
-type Metric = "value" | "volume";
-
 /* Charts ------------------------------------------------------------------------------------- */
 
 function TimberTooltip({
+  active,
+  payload,
+  total,
+}: {
+  active?: boolean;
+  payload?: { payload: YearPoint }[];
+  total: number;
+}) {
+  const p = payload?.[0]?.payload;
+  if (!active || !p) return null;
+  return (
+    <div className="dg-tip">
+      <p className="dg-tip__k">{yearLabel(p.year, true)}</p>
+      <p className="dg-tip__v">{formatCount(p.cuft)} cu ft</p>
+      <p className="dg-tip__s">
+        {total > 0 ? Math.round((p.cuft / total) * 100) : 0}% of harvest volume
+      </p>
+    </div>
+  );
+}
+
+function LandTooltip({
   active,
   payload,
 }: {
@@ -133,33 +148,24 @@ function TimberTooltip({
   return (
     <div className="dg-tip">
       <p className="dg-tip__k">{yearLabel(p.year, true)}</p>
-      <p className="dg-tip__v">{formatRupees(p.timber)}</p>
-      <p className="dg-tip__s">
-        {formatCount(p.cuft)} cu ft · ₹{formatCount(priceAt(p.year))}/cu ft
-      </p>
-    </div>
-  );
-}
-
-function LandTooltip({ active, payload }: { active?: boolean; payload?: { payload: YearPoint }[] }) {
-  const p = payload?.[0]?.payload;
-  if (!active || !p) return null;
-  return (
-    <div className="dg-tip">
-      <p className="dg-tip__k">{yearLabel(p.year, true)}</p>
       <p className="dg-tip__v dg-tip__v--land">{formatPct(p.land)}</p>
       <p className="dg-tip__s">land value growth</p>
     </div>
   );
 }
 
-function TimberChart({ series, metric, animate }: { series: YearPoint[]; metric: Metric; animate: boolean }) {
-  const key = metric === "value" ? "timber" : "cuft";
-  const tick = (v: number) => (metric === "value" ? formatRupeesShort(v) : formatCount(v));
+function TimberChart({ series, animate }: { series: YearPoint[]; animate: boolean }) {
+  const key = "cuft";
+  const tick = (v: number) => formatCount(v);
   const last = series.length - 1;
+  const total = series[last]?.cuft ?? 0;
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={series} margin={{ top: 34, right: 8, bottom: 0, left: 4 }} barCategoryGap="22%">
+      <BarChart
+        data={series}
+        margin={{ top: 34, right: 8, bottom: 0, left: 4 }}
+        barCategoryGap="22%"
+      >
         <defs>
           <linearGradient id="dg-bar" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1f7a59" />
@@ -187,8 +193,16 @@ function TimberChart({ series, metric, animate }: { series: YearPoint[]; metric:
           tick={{ fill: "#5c5a55", fontSize: 12 }}
           width={64}
         />
-        <Tooltip content={<TimberTooltip />} cursor={{ fill: "rgba(23,95,69,0.06)", radius: 8 }} />
-        <Bar dataKey={key} radius={[6, 6, 0, 0]} isAnimationActive={animate} animationDuration={900}>
+        <Tooltip
+          content={<TimberTooltip total={total} />}
+          cursor={{ fill: "rgba(23,95,69,0.06)", radius: 8 }}
+        />
+        <Bar
+          dataKey={key}
+          radius={[6, 6, 0, 0]}
+          isAnimationActive={animate}
+          animationDuration={900}
+        >
           {series.map((p) => (
             <Cell key={p.year} fill={p.year === last ? "url(#dg-bar-gold)" : "url(#dg-bar)"} />
           ))}
@@ -204,13 +218,8 @@ function TimberChart({ series, metric, animate }: { series: YearPoint[]; metric:
               };
               if (index !== last) return null;
               return (
-                <text
-                  x={x + width / 2}
-                  y={y - 10}
-                  textAnchor="middle"
-                  className="dg-barlabel"
-                >
-                  {metric === "value" ? formatRupees(value) : `${formatCount(value)} cu ft`}
+                <text x={x + width / 2} y={y - 10} textAnchor="middle" className="dg-barlabel">
+                  {`${formatCount(value)} cu ft`}
                 </text>
               );
             }}
@@ -247,7 +256,10 @@ function LandChart({ series, animate }: { series: YearPoint[]; animate: boolean 
           tick={{ fill: "#5c5a55", fontSize: 11 }}
           width={44}
         />
-        <Tooltip content={<LandTooltip />} cursor={{ stroke: "rgba(201,31,53,0.35)", strokeDasharray: "3 3" }} />
+        <Tooltip
+          content={<LandTooltip />}
+          cursor={{ stroke: "rgba(201,31,53,0.35)", strokeDasharray: "3 3" }}
+        />
         <Area
           type="monotone"
           dataKey="land"
@@ -296,11 +308,9 @@ export function DoubleGrowthCalculator() {
   const [focused, setFocused] = useState(false);
   const [armed, setArmed] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [metric, setMetric] = useState<Metric>("value");
   const [animate, setAnimate] = useState(true);
 
   const r = calculate(sqft);
-  const harvestPrice = priceAt(CALC.harvestYear);
 
   // Typing settles after 250 ms; under the minimum, the last valid results stay on screen.
   useEffect(() => {
@@ -347,16 +357,13 @@ export function DoubleGrowthCalculator() {
     return () => io.disconnect();
   }, []);
 
-  const value = useCountUp(r.timberValue, revealed);
   const trees = useCountUp(r.trees, revealed);
   const cuft = useCountUp(r.timberCuft, revealed);
   const land = useCountUp(r.landGrowth, revealed);
 
-  const summary = `${formatCount(sqft)} sq ft: ${formatCount(r.trees)} Sagwan trees, ${formatCount(
+  const summary = `${formatCount(sqft)} sq ft: ${formatCount(r.trees)} Sagwan trees, giving about ${formatCount(
     r.timberCuft,
-  )} cubic feet of timber, valued ${spokenRupees(r.timberValue)} at year ${CALC.harvestYear}; land growth about ${Math.round(
-    r.landGrowth,
-  )} percent.`;
+  )} cubic feet of timber at year ${CALC.harvestYear}; land growth about ${Math.round(r.landGrowth)} percent.`;
 
   const inputId = useId();
   const helpId = useId();
@@ -372,78 +379,91 @@ export function DoubleGrowthCalculator() {
         {/* Heading */}
         <header className="dg-head">
           <p className="dg-eyebrow dg-rise" style={rise(0)}>
-            Double Growth Calculator
+            Timber Calculator
           </p>
           <h2 id="dg-title" className="dg-title dg-rise" style={rise(1)}>
-            One Land. <em>Two Growths.</em>
+            How much timber will <em>your land</em> give?
           </h2>
           <p className="dg-sub dg-rise" style={rise(2)}>
-            Choose your land size and see the Sagwan trees it holds, the timber they give in{" "}
-            {CALC.harvestYear} years, and how your land grows alongside.
+            Choose your land size and see the Sagwan trees it holds and the timber they give in{" "}
+            {CALC.harvestYear} years.
           </p>
         </header>
 
         <div className="dg-main">
           {/* Land size + the land, drawn as trees */}
+          {/* On phones the panel's two parts split, with the answer between them. */}
           <div className="dg-panel dg-rise" style={rise(3)}>
-            <label htmlFor={inputId} className="dg-label">
-              Your land
-            </label>
-            <div className={`dg-field ${error ? "is-error" : ""}`}>
-              <button
-                type="button"
-                className="dg-step"
-                onClick={() => choose(Math.max(CALC.minParcelSqft, sqft - CALC.stepSqft))}
-                aria-label={`Decrease by ${formatCount(CALC.stepSqft)} sq ft`}
-                disabled={sqft <= CALC.minParcelSqft && !error}
-              >
-                <Minus size={18} />
-              </button>
-              <input
-                id={inputId}
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                value={focused || text === "" ? text : formatCount(Number(text.replace(/[^\d]/g, "")) || 0)}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                onChange={(e) => setText(e.target.value.replace(/[^\d]/g, "").slice(0, 9))}
-                aria-invalid={Boolean(error)}
-                aria-describedby={helpId}
-                className="dg-field__input"
-              />
-              <span className="dg-field__unit" aria-hidden="true">
-                sq ft
-              </span>
-              <button
-                type="button"
-                className="dg-step"
-                onClick={() => choose(Math.min(CALC.maxParcelSqft, sqft + CALC.stepSqft))}
-                aria-label={`Increase by ${formatCount(CALC.stepSqft)} sq ft`}
-              >
-                <Plus size={18} />
-              </button>
-            </div>
-            <p id={helpId} className={`dg-help ${error ? "is-error" : ""}`} role={error ? "alert" : undefined}>
-              {error ?? `Minimum ${formatCount(CALC.minParcelSqft)} sq ft`}
-            </p>
-            <div className="dg-presets" role="group" aria-label="Quick land sizes">
-              {CALC.presets.map((p) => (
+            <div className="dg-panel__part dg-panel__part--input">
+              <label htmlFor={inputId} className="dg-label">
+                Your land
+              </label>
+              <div className={`dg-field ${error ? "is-error" : ""}`}>
                 <button
-                  key={p}
                   type="button"
-                  aria-pressed={sqft === p && !error}
-                  onClick={() => choose(p)}
-                  className="dg-pill"
+                  className="dg-step"
+                  onClick={() => choose(Math.max(CALC.minParcelSqft, sqft - CALC.stepSqft))}
+                  aria-label={`Decrease by ${formatCount(CALC.stepSqft)} sq ft`}
+                  disabled={sqft <= CALC.minParcelSqft && !error}
                 >
-                  {presetLabel(p)}
+                  <Minus size={18} />
                 </button>
-              ))}
+                <input
+                  id={inputId}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={
+                    focused || text === ""
+                      ? text
+                      : formatCount(Number(text.replace(/[^\d]/g, "")) || 0)
+                  }
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
+                  onChange={(e) => setText(e.target.value.replace(/[^\d]/g, "").slice(0, 9))}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={helpId}
+                  className="dg-field__input"
+                />
+                <span className="dg-field__unit" aria-hidden="true">
+                  sq ft
+                </span>
+                <button
+                  type="button"
+                  className="dg-step"
+                  onClick={() => choose(Math.min(CALC.maxParcelSqft, sqft + CALC.stepSqft))}
+                  aria-label={`Increase by ${formatCount(CALC.stepSqft)} sq ft`}
+                >
+                  <Plus size={18} />
+                </button>
+              </div>
+              <p
+                id={helpId}
+                className={`dg-help ${error ? "is-error" : ""}`}
+                role={error ? "alert" : undefined}
+              >
+                {error ?? `Minimum ${formatCount(CALC.minParcelSqft)} sq ft`}
+              </p>
+              <div className="dg-presets" role="group" aria-label="Quick land sizes">
+                {CALC.presets.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={sqft === p && !error}
+                    onClick={() => choose(p)}
+                    className="dg-pill"
+                  >
+                    {presetLabel(p)}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="dg-panel__divider" />
-            <p className="dg-label">Your land, planted</p>
-            <TreePlot trees={r.trees} />
+            <div className="dg-panel__part dg-panel__part--plot">
+              <div className="dg-panel__divider" />
+              <p className="dg-label">Your land, planted</p>
+              <TreePlot trees={r.trees} />
+            </div>
           </div>
 
           {/* The answer */}
@@ -452,10 +472,10 @@ export function DoubleGrowthCalculator() {
               {summary}
             </p>
             <div aria-hidden="true">
-              <p className="dg-hero__k">Timber value at year {CALC.harvestYear}</p>
-              <p className="dg-hero__v">{formatRupees(value)}</p>
+              <p className="dg-hero__k">Your timber at year {CALC.harvestYear}</p>
+              <p className="dg-hero__v">{formatCount(cuft)} cu ft</p>
               <p className="dg-hero__sub">
-                at about ₹{formatCount(harvestPrice)} per cu ft in year {CALC.harvestYear}
+                from {formatCount(r.trees)} Sagwan trees, about {CALC.timberCuftPerTree} cu ft each
               </p>
 
               <div className="dg-kpis">
@@ -465,9 +485,9 @@ export function DoubleGrowthCalculator() {
                   <p className="dg-kpi__l">Sagwan trees</p>
                 </div>
                 <div className="dg-kpi">
-                  <Sprout size={18} className="dg-kpi__icon" />
-                  <p className="dg-kpi__n">{formatCount(cuft)}</p>
-                  <p className="dg-kpi__l">cu ft timber</p>
+                  <Clock size={18} className="dg-kpi__icon" />
+                  <p className="dg-kpi__n">{CALC.harvestYear} yrs</p>
+                  <p className="dg-kpi__l">to harvest</p>
                 </div>
                 <div className="dg-kpi">
                   <TrendingUp size={18} className="dg-kpi__icon dg-kpi__icon--land" />
@@ -491,14 +511,7 @@ export function DoubleGrowthCalculator() {
                   <span className="dg-op">×</span>
                   <span className="dg-chip dg-chip--dim">{CALC.timberCuftPerTree} cu ft</span>
                   <span className="dg-op">=</span>
-                  <span className="dg-chip dg-chip--hi">{formatCount(r.timberCuft)} cu ft</span>
-                </div>
-                <div className="dg-formula__row">
-                  <span className="dg-chip">{formatCount(r.timberCuft)} cu ft</span>
-                  <span className="dg-op">×</span>
-                  <span className="dg-chip dg-chip--dim">₹{formatCount(harvestPrice)}</span>
-                  <span className="dg-op">=</span>
-                  <span className="dg-chip dg-chip--gold">{formatRupees(r.timberValue)}</span>
+                  <span className="dg-chip dg-chip--gold">{formatCount(r.timberCuft)} cu ft</span>
                 </div>
               </div>
             </div>
@@ -508,36 +521,70 @@ export function DoubleGrowthCalculator() {
               <ArrowRight size={18} />
             </a>
             <p className="dg-hero__fine">
-              Estimates, not guarantees. Prices and land values vary by location; harvest, transport and
-              management costs are not included.
+              Estimates, not guarantees. Timber yield depends on soil, water and care; land growth
+              varies by location.
             </p>
           </div>
         </div>
 
+        {/* Banner: the story beside the harvest photo */}
+        <section className="dg-banner dg-rise" style={rise(5)} aria-label="One Land. Two Growths.">
+          <div className="dg-banner__copy">
+            <p className="dg-eyebrow dg-eyebrow--dark">Double Growth</p>
+            <h2 className="dg-banner__title">
+              One Land. <em>Two Growths.</em>
+            </h2>
+            <p className="dg-banner__sub">
+              Your trees turn into real, measurable timber in {CALC.harvestYear} years, while the
+              land beneath them keeps growing too.
+            </p>
+            <dl className="dg-facts">
+              <div>
+                <dt>Spacing</dt>
+                <dd>10 × 10 ft</dd>
+              </div>
+              <div>
+                <dt>Per tree</dt>
+                <dd>{CALC.timberCuftPerTree} cu ft</dd>
+              </div>
+              <div>
+                <dt>Harvest</dt>
+                <dd>{CALC.harvestYear} years</dd>
+              </div>
+            </dl>
+            <a href="#dg-growth" className="dg-banner__cue">
+              See your timber grow
+              <ArrowDown size={16} aria-hidden="true" />
+            </a>
+          </div>
+          <figure className="dg-banner__media">
+            <img
+              src={timberHarvest}
+              alt="Stacks of freshly cut Sagwan logs in front of a young plantation"
+              width={900}
+              height={1200}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+            />
+            <figcaption className="dg-banner__caption">Real timber, measured in cu ft</figcaption>
+          </figure>
+        </section>
+
         {/* Timber, year by year */}
-        <div className="dg-card dg-card--chart dg-rise" style={rise(5)}>
+        <div className="dg-card dg-card--chart dg-rise" style={rise(6)} id="dg-growth">
           <div className="dg-card__head">
             <div>
               <p className="dg-card__eyebrow">Growth 1 · Timber</p>
-              <h3 className="dg-card__title">
-                {metric === "value" ? "Timber value, year by year" : "Timber volume, year by year"}
-              </h3>
+              <h3 className="dg-card__title">Timber volume, year by year</h3>
               <p className="dg-card__sub">
                 Sagwan grows slowly at first, then fast in the middle years, reaching{" "}
                 {formatCount(r.timberCuft)} cu ft by year {CALC.harvestYear}.
               </p>
             </div>
-            <div className="dg-toggle" role="group" aria-label="Show timber as">
-              <button type="button" aria-pressed={metric === "value"} onClick={() => setMetric("value")}>
-                Value (₹)
-              </button>
-              <button type="button" aria-pressed={metric === "volume"} onClick={() => setMetric("volume")}>
-                Volume (cu ft)
-              </button>
-            </div>
           </div>
           <div className="dg-chart">
-            {revealed && <TimberChart series={r.series} metric={metric} animate={animate} />}
+            {revealed && <TimberChart series={r.series} animate={animate} />}
           </div>
         </div>
 
@@ -572,7 +619,11 @@ export function DoubleGrowthCalculator() {
                 <div className="dg-race__track">
                   <span
                     className="dg-race__bar dg-race__bar--rw"
-                    style={{ "--w": `${(CALC.harvestYear / CALC.traditionalYears) * 100}%` } as CSSProperties}
+                    style={
+                      {
+                        "--w": `${(CALC.harvestYear / CALC.traditionalYears) * 100}%`,
+                      } as CSSProperties
+                    }
                   />
                 </div>
               </div>
@@ -582,7 +633,10 @@ export function DoubleGrowthCalculator() {
                   <strong>{CALC.traditionalYears}+ years</strong>
                 </div>
                 <div className="dg-race__track">
-                  <span className="dg-race__bar dg-race__bar--tr" style={{ "--w": "100%" } as CSSProperties} />
+                  <span
+                    className="dg-race__bar dg-race__bar--tr"
+                    style={{ "--w": "100%" } as CSSProperties}
+                  />
                 </div>
               </div>
             </div>

@@ -238,37 +238,6 @@ body:has(.rwb-hero) :is(.font-serif, h1, h2, h3, h4, h5, h6):not(.rw *, .rwb-her
     rwb-brand-sweep 1.8s cubic-bezier(0.45, 0, 0.25, 1) calc(1.15s + var(--i, 0) * 0.14s) both;
 }
 
-/*
- * The brand's underline: a champagne stroke under "Redwood Biotech", tapering in from the left and
- * tilted a touch like a pen stroke. It is deliberately static: animated, Chrome left it unpainted
- * beside the text-clipped brand words. Phones let the brand wrap, so they go without it.
- */
-.rwb-brand-underline {
-  position: absolute;
-  left: 0.04em;
-  right: 0.14em;
-  bottom: 0.02em;
-  height: 0.07em;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    rgba(167, 131, 72, 0.15) 0%,
-    var(--color-rwb-champagne) 14%,
-    var(--color-rwb-gold-soft) 70%,
-    rgba(217, 184, 103, 0.35) 100%
-  );
-  transform-origin: left center;
-  transform: rotate(-1deg);
-  pointer-events: none;
-  /* Above the brand words, whose text-clipped boxes run down past the baseline. */
-  z-index: 1;
-}
-@media (max-width: 639px) {
-  .rwb-brand-underline {
-    display: none;
-  }
-}
-
 /* The timber calculator's button: a frosted pill with a gold rim, set beside the species line. */
 .rwb-calc-cta {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(245, 239, 224, 0.75));

@@ -185,15 +185,15 @@ export function Hero() {
 
           {/*
               The headline, three lines in one face and weight. Only the brand is in red: "Redwood
-              Biotech" catches one champagne sweep on load and is underlined by a gold swash.
+              Biotech" catches one champagne sweep on load.
             */}
           <h1
-            aria-label="Purchase a farmland of genetically engineered Sagwan from Redwood Biotech"
+            aria-label="Purchase a farmland with genetically engineered Sagwan from Redwood Biotech"
             className="rwb-headline mt-6 font-lobster text-[clamp(40px,6cqi,80px)] font-normal leading-[1.1] tracking-[0.005em] text-rwb-ink max-sm:font-abril max-sm:text-[clamp(32px,10cqi,46px)] max-sm:leading-[1.1] max-sm:tracking-normal"
           >
             {/* Three set lines from small tablets up; on phones the words flow as one sentence. */}
             <span aria-hidden className="sm:block">
-              <Words text="Purchase a Farmland of" start={0} />
+              <Words text="Purchase a Farmland with" start={0} />
             </span>
             <span aria-hidden className="sm:block">
               <Words text="Genetically Engineered Sagwan" start={4} />
@@ -205,7 +205,6 @@ export function Hero() {
               </span>
               <span className="rwb-brand-line relative text-rwb-red sm:text-[1.08em] sm:inline-block sm:whitespace-nowrap">
                 <Words text="Redwood Biotech" start={8} />
-                <span aria-hidden className="rwb-brand-underline" />
               </span>
             </span>
           </h1>

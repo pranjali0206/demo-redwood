@@ -17,10 +17,6 @@ export const CALC = {
   harvestYear: 12,
   /** Traditional Sagwan, shown as "30+ yrs". */
   traditionalYears: 30,
-  /** Timber price today, ₹ per cu ft. */
-  timberPricePerCuft: 1200,
-  /** Timber price at harvest (year 12), ₹ per cu ft. Years in between rise steadily towards it. */
-  timberPriceAtHarvest: 5000,
   /** Yearly land value growth, based on past Indore trends. */
   landGrowth: 0.09,
   /** Timber growth S-curve: steepness and midpoint year. */
