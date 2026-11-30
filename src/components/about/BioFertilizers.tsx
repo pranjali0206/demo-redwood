@@ -154,7 +154,7 @@ const rise = {
 
 export function BioFertilizers() {
   return (
-    <section className="bf relative overflow-hidden px-6 py-16 md:py-24" aria-labelledby="bf-title">
+    <section className="bf relative overflow-hidden px-6 pb-8 pt-8 md:pb-12 md:pt-14" aria-labelledby="bf-title">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-40 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-[oklch(0.55_0.09_70/0.08)] blur-[120px]" />
       </div>

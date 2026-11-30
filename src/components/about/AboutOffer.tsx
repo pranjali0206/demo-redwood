@@ -75,14 +75,14 @@ export function AboutOffer() {
   const videoRef = useAmbientVideo(reduce);
 
   return (
-    <section className="relative overflow-hidden px-5 py-20 sm:px-6 md:py-20" aria-labelledby="about-offer-title">
+    <section className="relative overflow-hidden px-5 pb-8 pt-8 sm:px-6 md:pb-14 md:pt-10" aria-labelledby="about-offer-title">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -right-40 top-10 h-[460px] w-[620px] rounded-full bg-[oklch(0.55_0.09_150/0.07)] blur-[120px]" />
       </div>
 
       <div className="mx-auto max-w-6xl">
         {/* The offer ------------------------------------------------------------------------ */}
-        <div className="grid items-center gap-12 lg:grid-cols-[1.12fr_1fr] lg:gap-16">
+        <div className="grid items-start gap-12 lg:grid-cols-[1.12fr_1fr] lg:gap-16">
           <div>
             <motion.p {...rise()} className="text-xs font-semibold uppercase tracking-[0.35em] text-primary">
               About Redwood Biotech
