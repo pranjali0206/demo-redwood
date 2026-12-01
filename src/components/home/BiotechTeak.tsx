@@ -77,7 +77,7 @@ export function BiotechTeak() {
           >
             <header className="rwh-cmp__head">
               <h3 id="cmp-normal-title" className="rwh-cmp__name">
-                Normal Teak (Normal Sagwan)
+                Normal Teak (Desi Sagwan)
               </h3>
             </header>
             {COMPARISON.map((r) => (
@@ -97,7 +97,7 @@ export function BiotechTeak() {
             <header className="rwh-cmp__head">
               <span className="rwh-tag">REDWOOD</span>
               <h3 id="cmp-rw-title" className="rwh-cmp__name">
-                Redwood Genetically Engineered Sagwan
+                Redwood Biotech Sagwan (Genetically Engineered Sagwan)
               </h3>
             </header>
             {COMPARISON.map((r) => (
@@ -224,7 +224,7 @@ function TreeStrip() {
       </div>
       <div className="rwh-strip__labels">
         <span>Mixed seed</span>
-        <span className="is-rw">Tissue-culture clones</span>
+        <span className="is-rw">Redwood Biotech Teak</span>
       </div>
     </div>
   );

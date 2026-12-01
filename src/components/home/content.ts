@@ -124,7 +124,7 @@ export const BIOTECH_PROOF: {
   },
   {
     crop: "Sagwan (Tectona grandis)",
-    how: "Redwood tissue-culture clones",
+    how: "Redwood Biotech Teak",
     result: "Even, straight, healthy teak, growing on your own land.",
     img: proofSagwan,
     ours: true,
