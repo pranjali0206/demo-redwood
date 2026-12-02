@@ -17,7 +17,7 @@ const pillars = [
   {
     Icon: Microscope,
     title: "Biotechnology-Driven Teak",
-    body: "Tissue-cultured Genitically Engineered Hi-Tech Sagwan engineered for straighter trunks, faster growth, and higher timber yield.",
+    body: "Genetically Engineered Hi-Tech Sagwan from plus-tree selected mother trees, raised in our lab for 13 months and 20 days, for straighter trunks, faster growth, and higher timber yield.",
   },
   {
     Icon: TrendingUp,
@@ -102,7 +102,7 @@ export function About() {
             <div className="relative overflow-hidden rounded-3xl shadow-xl aspect-[4/3]">
               <img
                 src={labImg}
-                alt="Tissue culture in lab"
+                alt="Genetically Engineered Sagwan saplings in the Redwood lab"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />

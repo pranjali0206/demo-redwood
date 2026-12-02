@@ -8,7 +8,7 @@ import mixed2 from "@/assets/teak-mixed-2.webp";
 import mixed3 from "@/assets/teak-mixed-3.webp";
 import mixed4 from "@/assets/teak-mixed-4.webp";
 
-/** 3.2 — "Sagwan Is the King of Timber": normal teak and Redwood tissue-culture teak, point by point. */
+/** 3.2 — "Sagwan Is the King of Timber": normal teak and Redwood Genetically Engineered Sagwan, point by point. */
 export function BiotechTeak() {
   const ref = useRef<HTMLElement>(null);
   const [view, setView] = useState<"normal" | "redwood">("redwood");
@@ -47,8 +47,9 @@ export function BiotechTeak() {
             <em>Timber Is the Future of Agriculture.</em>
           </Headline>
           <p className="rwh-lead" data-rv="up">
-            Not all teak is the same. Redwood plants tissue-culture teak, raised in a lab from
-            selected mother trees.
+            Not all teak is the same. Redwood plants Genetically Engineered Sagwan: elite mother
+            trees are chosen for their genes through plus-tree selection, and every sapling is
+            raised in our laboratory for 13 months and 20 days before it reaches Redwood land.
           </p>
         </header>
 

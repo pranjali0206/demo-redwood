@@ -78,7 +78,7 @@ export const COMPARISON = [
   {
     point: "Planting material",
     normal: "Seeds or stumps from mixed sources",
-    redwood: "Lab-grown clones of selected mother trees",
+    redwood: "Plus-tree selected mother trees, lab-raised for 13 months and 20 days",
   },
   {
     point: "Uniformity",
@@ -258,7 +258,7 @@ export const FAQ = [
   "What exactly do I get at harvest?",
   "What happens to the land after 12 years?",
   "Who looks after the trees?",
-  "What is tissue-culture teak?",
+  "What is Genetically Engineered Sagwan?",
   "Can I visit my plot?",
   "What is the minimum investment?",
   "What if I want to sell before 12 years?",

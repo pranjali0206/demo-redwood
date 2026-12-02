@@ -40,7 +40,7 @@ const STEPS: Step[] = [
     n: "02",
     Icon: FlaskConical,
     title: "We Plant Genetically Engineered Hi-Tech Sagwan",
-    body: "Tissue-culture, Genetically Engineered Hi-Tech Sagwan saplings, planted and nurtured by our experts.",
+    body: "Genetically Engineered Hi-Tech Sagwan saplings, raised in our lab for 13 months and 20 days, then planted and nurtured by our experts.",
     img: nurseryImg,
   },
   {

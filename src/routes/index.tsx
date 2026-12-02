@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Partner your land with Redwood Biotech. 12-year managed Genitically Engineered Hi-Tech Sagwan teak plantation using tissue culture biotechnology. 75% yield to landowners. Based in Indore, MP.",
+          "Partner your land with Redwood Biotech. 12-year managed Genetically Engineered Hi-Tech Sagwan plantation, raised from plus-tree selected mother trees in our lab. 75% yield to landowners. Based in Indore, MP.",
       },
       {
         property: "og:title",

@@ -15,7 +15,7 @@ export function LabSection() {
             src={LAB.photo}
             alt={LAB.alt}
             ratio="21 / 9"
-            placeholder="[Lab render — the Redwood tissue-culture lab]"
+            placeholder="[Lab render — the Redwood Genetically Engineered Sagwan lab]"
             icon="flask"
             className="rwh-lab__media"
           />

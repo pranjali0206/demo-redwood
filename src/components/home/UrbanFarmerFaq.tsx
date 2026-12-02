@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: "What is biotechnology?",
-    a: "Biotechnology is the use of scientific plant selection and advanced cultivation techniques to develop healthier, faster-growing, and higher-quality plantations. It's the same science behind hybrid tomatoes, tissue-culture cauliflower, and disease-resistant crops.",
+    a: "Biotechnology is the use of scientific plant selection and advanced cultivation techniques to develop healthier, faster-growing, and higher-quality plantations. It's the same science behind hybrid tomatoes, high-yield wheat, and disease-resistant crops.",
   },
   {
     q: "Can I visit the project site?",
